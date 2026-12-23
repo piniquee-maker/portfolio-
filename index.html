@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <!-- Metadata & Mobile Viewport Configuration -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fouzia Zerin — Finance &amp; MIS Portfolio</title>
+  <meta name="description" content="Dynamic portfolio of Fouzia Zerin — Finance & MIS Double Major at East West University, Dhaka. Specializing in analytics, database management, digital workflows, and business communications." />
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), Inter (Body), JetBrains Mono (Data Accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Tailwind Design Token Configuration with Class-Based Dark Mode */
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              pink: '#EC4899',
+              pinkLight: '#F9A8D4',
+              lavender: '#A855F7',
+              lavenderLight: '#D8B4FE',
+              plum: '#7E22CE',
+              obsidian: '#140F1F',
+              surfaceDark: '#1C152A',
+              cardDark: '#241B35',
+            }
+          },
+          animation: {
+            'float-slow': 'floatSlow 7s ease-in-out infinite',
+            'float-reverse': 'floatReverse 8s ease-in-out infinite',
+            'spin-very-slow': 'spin 28s linear infinite',
+            'pulse-soft': 'pulseSoft 3.5s ease-in-out infinite',
+            'caret': 'blink 0.9s step-end infinite',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            floatReverse: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(10px)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+              '50%': { opacity: '1', transform: 'scale(1.04)' },
+            },
+            blink: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- D3.js v7 for Interactive Competency & Data Visualizations -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Early Theme Initialization to Avoid Flash of Wrong Theme -->
+  <script>
+    (function () {
+      try {
+        const stored = localStorage.getItem('fz-theme');
+        if (stored === 'dark' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        // Fallback safely to light mode if storage is unavailable
+      }
+    })();
+  </script>
+
+  <!-- Minimal Custom CSS for Glass Effects, Scroll Reveals, Spotlight Hover, and Print Layout -->
+  <style>
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(192, 132, 252, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(236, 72, 153, 0.65); }
+
+    /* Scroll reveal animations triggered via IntersectionObserver */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Interactive pointer spotlight glow on cards */
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(236, 72, 153, 0.11),
+        transparent 60%
+      );
+      z-index: 0;
+    }
+    .dark .spotlight-card::before {
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(192, 132, 252, 0.14),
+        transparent 60%
+      );
+    }
+    .spotlight-card:hover::before { opacity: 1; }
+    .spotlight-card > * { position: relative; z-index: 1; }
+
+    /* Soft ambient blurred orbs in the hero */
+    .hero-orb {
+      filter: blur(72px);
+      pointer-events: none;
+    }
+
+    /* Smooth modal enter/exit transitions */
+    .modal-panel {
+      transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth packet movement in the interactive LAN diagram */
+    .packet-dot {
+      transition: cx 0.6s ease-in-out, cy 0.6s ease-in-out, opacity 0.25s ease;
+    }
+
+    /* Clean Print / Save-to-PDF layout */
+    @media print {
+      header, #heroCanvas, .hero-orb, #scrollProgress, #backToTop, #toastContainer, .no-print, #projectModal, #briefModal {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .progress-bar {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#FFFCFE] text-slate-900 dark:bg-brand-obsidian dark:text-purple-50 font-sans antialiased overflow-x-hidden transition-colors duration-300 selection:bg-pink-500/20 selection:text-pink-700 dark:selection:text-pink-300">
+
+  <!-- Top Scroll Progress Indicator -->
+  <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-pink-500 via-fuchsia-400 to-purple-500 z-[60] transition-all duration-75" style="width: 0%;"></div>
+
+  <!-- Sticky Frosted Navigation Bar -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-brand-obsidian/85 border-b border-pink-100/90 dark:border-purple-900/60 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <!-- Brand Monogram -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-purple-500 text-white font-display font-bold text-sm flex items-center justify-center shadow-md shadow-pink-500/25 group-hover:scale-105 transition-transform">
+          FZ
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">Fouzia Zerin</div>
+          <div class="text-[11px] font-mono text-pink-600 dark:text-pink-300">Finance &amp; MIS</div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1 bg-purple-50/75 dark:bg-purple-950/50 p-1.5 rounded-2xl border border-purple-100/90 dark:border-purple-800/60">
+        <a href="#about" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 transition-colors">About</a>
+        <a href="#skills" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Skills Lab</a>
+        <a href="#projects" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Projects</a>
+        <a href="#journey" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Journey</a>
+        <a href="#contact" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Contact</a>
+      </nav>
+
+      <!-- Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Recruiter Quick-Brief Trigger -->
+        <button id="openBriefBtn" type="button" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white shadow-md shadow-pink-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Recruiter Brief
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" type="button" aria-label="Toggle dark and light theme" class="p-2.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/70 text-slate-700 dark:text-purple-100 border border-purple-100 dark:border-purple-800/70 hover:border-pink-400/60 transition-all min-w-[42px] min-h-[42px] flex items-center justify-center">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-pink-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileMenuBtn" type="button" aria-label="Open navigation menu" class="lg:hidden p-2.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/70 text-slate-700 dark:text-purple-100 border border-purple-100 dark:border-purple-800/70 min-w-[42px] min-h-[42px] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawer" class="hidden lg:hidden border-t border-pink-100 dark:border-purple-900/60 bg-white/95 dark:bg-brand-obsidian/95 backdrop-blur-xl">
+      <div class="px-4 py-4 flex flex-col gap-1.5">
+        <a href="#about" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-purple-100 hover:bg-pink-50 dark:hover:bg-purple-950/60">About</a>
+        <a href="#skills" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-purple-100 hover:bg-pink-50 dark:hover:bg-purple-950/60">Skills Lab &amp; Analytics</a>
+        <a href="#projects" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-purple-100 hover:bg-pink-50 dark:hover:bg-purple-950/60">Notable Projects</a>
+        <a href="#journey" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-purple-100 hover:bg-pink-50 dark:hover:bg-purple-950/60">Journey &amp; Contests</a>
+        <a href="#contact" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-purple-100 hover:bg-pink-50 dark:hover:bg-purple-950/60">Contact</a>
+        <button id="openBriefBtnMobile" type="button" class="mt-2 w-full px-4 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-md">
+          Open Recruiter Quick-Brief
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative min-h-[88vh] flex items-center py-14 sm:py-20 lg:py-24 overflow-hidden bg-gradient-to-br from-white via-pink-50/45 to-purple-50/65 dark:from-brand-obsidian dark:via-brand-surfaceDark dark:to-purple-950/40">
+      <!-- Interactive Particle Network Canvas (Mouse & Touch Responsive) -->
+      <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80 dark:opacity-65"></canvas>
+
+      <!-- Soft Ambient Gradient Orbs -->
+      <div class="hero-orb absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-pink-300/35 dark:bg-pink-500/20"></div>
+      <div class="hero-orb absolute bottom-0 -right-20 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-purple-300/35 dark:bg-purple-500/20"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Narrative Column -->
+          <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <!-- Status / Objective Pill -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/90 dark:bg-brand-cardDark/85 border border-pink-200/80 dark:border-purple-700/60 shadow-sm backdrop-blur-md">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-pink-500"></span>
+              </span>
+              <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-purple-100">
+                Dhaka, Bangladesh &bull; Graduating <span class="font-mono font-semibold text-pink-600 dark:text-pink-300">May 2027</span>
+              </span>
+            </div>
+
+            <!-- Primary Name Headline -->
+            <div class="space-y-3">
+              <p class="text-sm sm:text-base font-mono uppercase tracking-[0.2em] text-purple-600 dark:text-purple-300 font-semibold">Portfolio &amp; Profile</p>
+              <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+                Fouzia <span class="bg-gradient-to-r from-pink-600 via-fuchsia-500 to-purple-600 dark:from-pink-300 dark:via-fuchsia-300 dark:to-purple-300 bg-clip-text text-transparent">Zerin</span>
+              </h1>
+              <!-- Dynamic Typewriter Role Subtitle -->
+              <div class="h-8 sm:h-10 flex items-center justify-center lg:justify-start font-display font-semibold text-lg sm:text-2xl text-slate-700 dark:text-purple-100">
+                <span id="typedText"></span><span class="inline-block w-0.5 h-6 sm:h-7 ml-1 bg-pink-500 animate-caret"></span>
+              </div>
+            </div>
+
+            <!-- Concise Executive Summary -->
+            <p class="text-base sm:text-lg text-slate-600 dark:text-purple-100/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Double major student in <strong class="text-slate-900 dark:text-white font-semibold">Finance &amp; MIS</strong> at East West University, blending spreadsheet analytics, database management, AI-assisted workflows, and event leadership — driven to turn data into clear insights, streamline digital operations, and contribute to impactful business teams.
+            </p>
+
+            <!-- Primary Call-to-Action Row -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#projects" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-semibold text-sm shadow-lg shadow-pink-500/25 hover:-translate-y-0.5 transition-all">
+                Explore Projects
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </a>
+              <button id="heroCopyEmailBtn" type="button" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white dark:bg-brand-cardDark border border-purple-100 dark:border-purple-800/70 text-slate-800 dark:text-purple-100 font-semibold text-sm shadow-sm hover:border-pink-400/60 hover:-translate-y-0.5 transition-all">
+                <svg class="w-4 h-4 text-pink-500 dark:text-pink-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copy Email
+              </button>
+              <a href="https://www.linkedin.com/in/fouzia-zerin-b5742528a" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-purple-50/90 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/70 text-purple-800 dark:text-purple-100 font-semibold text-sm hover:bg-purple-100 dark:hover:bg-purple-900/60 hover:-translate-y-0.5 transition-all">
+                <svg class="w-4 h-4 fill-current text-purple-600 dark:text-purple-300" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Dynamic Portrait & Orbital Crest Showcase -->
+          <div class="lg:col-span-5 flex flex-col items-center gap-3">
+            <div class="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square flex items-center justify-center">
+              <!-- Animated SVG Orbital Rings Behind Portrait -->
+              <svg viewBox="0 0 400 400" class="absolute inset-0 w-full h-full drop-shadow-xl pointer-events-none z-0" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F472B6" stop-opacity="0.8"/>
+                    <stop offset="100%" stop-color="#A855F7" stop-opacity="0.3"/>
+                  </linearGradient>
+                </defs>
+                <!-- Outer Dashed Orbit -->
+                <g class="animate-spin-very-slow" style="transform-origin: 200px 200px;">
+                  <circle cx="200" cy="200" r="178" fill="none" stroke="url(#ringGrad)" stroke-width="1.5" stroke-dasharray="6 10" />
+                  <circle cx="200" cy="22" r="6" fill="#EC4899" />
+                  <circle cx="378" cy="200" r="5" fill="#A855F7" />
+                  <circle cx="200" cy="378" r="5.5" fill="#E879F9" />
+                  <circle cx="22" cy="200" r="4.5" fill="#C084FC" />
+                </g>
+                <!-- Inner Soft Geometric Orbit -->
+                <circle cx="200" cy="200" r="150" fill="none" stroke="url(#ringGrad)" stroke-width="1.2" />
+              </svg>
+
+              <!-- Ambient Glow Ring Behind Medallion -->
+              <div class="absolute w-[70%] h-[70%] rounded-full bg-gradient-to-br from-pink-400/35 via-fuchsia-300/25 to-purple-500/35 blur-xl animate-pulse-soft pointer-events-none z-0"></div>
+
+              <!-- Central Circular Portrait Frame (Pink, White & Lavender) -->
+              <div id="heroPhotoFrame" class="relative z-10 w-[68%] h-[68%] rounded-full p-1.5 bg-gradient-to-br from-pink-500 via-white to-purple-500 dark:from-pink-400 dark:via-purple-300 dark:to-purple-600 shadow-2xl shadow-pink-300/40 dark:shadow-black/40 transition-shadow cursor-pointer">
+                <div class="w-full h-full rounded-full p-1 bg-white dark:bg-brand-cardDark">
+                  <div class="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-pink-500 via-fuchsia-400 to-purple-600 flex items-center justify-center">
+                    <!-- Graceful Fallback Monogram (Shown if 10584.png is not found beside the HTML) -->
+                    <div id="heroPhotoFallback" class="flex flex-col items-center justify-center text-white select-none px-4 text-center">
+                      <span class="font-display font-extrabold text-5xl sm:text-6xl tracking-tight leading-none">FZ</span>
+                      <span class="mt-2 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] sm:text-[11px] font-medium backdrop-blur-sm">Tap to add photo</span>
+                    </div>
+                    <!-- User Portrait (Loads 10584.png automatically when placed in the same folder) -->
+                    <img
+                      id="heroProfileImg"
+                      src="10584.png"
+                      alt="Portrait of Fouzia Zerin"
+                      class="absolute inset-0 w-full h-full object-cover object-[56%_18%] opacity-0 transition-opacity duration-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtle Camera Button to Upload/Preview Local Photo Immediately -->
+              <button
+                id="photoUploadBtn"
+                type="button"
+                title="Preview or change your photo"
+                aria-label="Preview or change your profile photo"
+                class="no-print absolute top-3 right-3 sm:top-5 sm:right-5 z-20 w-11 h-11 rounded-full bg-white/95 dark:bg-brand-cardDark/95 border border-pink-200 dark:border-purple-700/80 text-pink-600 dark:text-pink-300 shadow-lg shadow-pink-200/50 dark:shadow-black/30 flex items-center justify-center hover:scale-105 hover:border-pink-400 hover:bg-pink-50 dark:hover:bg-purple-900/70 transition-all"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+              </button>
+              <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+
+              <!-- Floating Metric Pill 1: CGPA -->
+              <div class="animate-float-slow z-20 absolute top-3 -left-2 sm:left-0 bg-white/95 dark:bg-brand-cardDark/90 backdrop-blur-md border border-pink-100 dark:border-purple-700/70 rounded-2xl px-3.5 py-2.5 shadow-xl shadow-purple-200/40 dark:shadow-black/30">
+                <div class="text-[10px] uppercase tracking-wider font-mono text-slate-500 dark:text-purple-300">CGPA</div>
+                <div class="font-display font-bold text-lg text-slate-900 dark:text-white leading-none mt-0.5">3.24<span class="text-xs text-slate-400 font-normal">/4.00</span></div>
+              </div>
+
+              <!-- Floating Metric Pill 2: Double Major -->
+              <div class="animate-float-reverse z-20 absolute bottom-4 -right-2 sm:right-0 bg-white/95 dark:bg-brand-cardDark/90 backdrop-blur-md border border-purple-100 dark:border-purple-700/70 rounded-2xl px-3.5 py-2.5 shadow-xl shadow-pink-200/40 dark:shadow-black/30">
+                <div class="text-[10px] uppercase tracking-wider font-mono text-pink-600 dark:text-pink-300">Double Major</div>
+                <div class="font-display font-bold text-sm text-slate-900 dark:text-white mt-0.5">Finance &amp; MIS</div>
+              </div>
+
+              <!-- Floating Metric Pill 3: Core Toolkit -->
+              <div class="animate-float-slow z-20 hidden sm:block absolute bottom-16 -left-6 bg-white/95 dark:bg-brand-cardDark/90 backdrop-blur-md border border-pink-100 dark:border-purple-700/70 rounded-2xl px-3 py-2 shadow-xl shadow-purple-200/40 dark:shadow-black/30" style="animation-delay: 1.4s;">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-purple-100">Excel &bull; SQL &bull; AI</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Helper Pill (Automatically hidden once 10584.png or a chosen photo loads) -->
+            <div id="photoPromptBtn" class="no-print flex flex-col items-center gap-1.5">
+              <button type="button" id="photoPromptAction" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-brand-cardDark/95 border border-pink-200 dark:border-purple-700/70 text-xs font-semibold text-pink-600 dark:text-pink-300 hover:border-pink-400 hover:bg-pink-50 dark:hover:bg-purple-900/60 shadow-sm transition-all">
+                <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Choose Photo (<span class="font-mono">10584.png</span>)
+              </button>
+              <p class="text-[11px] text-center text-slate-500 dark:text-purple-200/75 max-w-[260px] leading-snug">
+                Preview can't access chat files directly — pick it once to save it here, or place <span class="font-mono">10584.png</span> beside this HTML file.
+              </p>
+            </div>
+
+            <!-- Subtle Reset Bar (Shown only when a browser-saved photo is active) -->
+            <div id="photoSavedControls" class="no-print hidden items-center gap-2 text-[11px]">
+              <button type="button" id="photoChangeBtn" class="px-3 py-1 rounded-full bg-white/90 dark:bg-brand-cardDark/90 border border-pink-200/80 dark:border-purple-700/70 text-slate-600 dark:text-purple-200 hover:text-pink-600 dark:hover:text-pink-300 font-medium transition-colors">Change photo</button>
+              <button type="button" id="photoRemoveBtn" class="px-3 py-1 rounded-full bg-white/90 dark:bg-brand-cardDark/90 border border-purple-200/80 dark:border-purple-700/70 text-slate-500 dark:text-purple-300 hover:text-rose-600 dark:hover:text-rose-300 font-medium transition-colors">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE SKILLS LAB (D3.js + Filterable Matrix) ==================== -->
+    <section id="skills" class="py-16 sm:py-24 bg-gradient-to-b from-pink-50/55 via-purple-50/55 to-white dark:from-purple-950/25 dark:via-brand-surfaceDark/70 dark:to-brand-obsidian border-y border-pink-100/80 dark:border-purple-900/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <span class="inline-block font-mono text-xs uppercase tracking-[0.18em] font-semibold text-pink-600 dark:text-pink-300 mb-2">02 / Dynamic Competency Lab</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-slate-900 dark:text-white">Tools, Technical Stack &amp; Languages</h2>
+            <p class="mt-3 text-slate-600 dark:text-purple-100/80">Explore skill clusters interactively via the D3.js chart or search specific capabilities directly from my CV.</p>
+          </div>
+          <!-- Chart View Mode Switcher -->
+          <div class="inline-flex bg-white dark:bg-brand-cardDark p-1.5 rounded-2xl border border-purple-100 dark:border-purple-800/70 shadow-sm self-start">
+            <button type="button" data-chart-mode="bars" class="chart-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm transition-all">Domain Bars</button>
+            <button type="button" data-chart-mode="radar" class="chart-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 hover:text-slate-900 dark:hover:text-white transition-all">Radar Map</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <!-- Left: Interactive D3.js Chart Container -->
+          <div class="lg:col-span-5 reveal bg-white dark:bg-brand-cardDark rounded-3xl p-5 sm:p-6 border border-pink-100/90 dark:border-purple-900/60 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Breadth by Skill Domain</h3>
+                <p class="text-xs text-slate-500 dark:text-purple-300/75">Number of documented tools &amp; competencies listed on CV</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-200 font-mono text-[11px] font-semibold">D3.js</span>
+            </div>
+            <!-- Responsive D3 Mount -->
+            <div id="skillsChartContainer" class="relative w-full h-[300px] sm:h-[320px] flex items-center justify-center"></div>
+            <!-- Dynamic Interactive Tooltip Inside Card -->
+            <div id="chartInfoBox" class="mt-3 p-3.5 rounded-2xl bg-purple-50/60 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/60 text-xs sm:text-sm text-slate-600 dark:text-purple-100/85 min-h-[60px] flex items-center">
+              Hover or tap any domain bar/node above to inspect the specific competencies inside that group.
+            </div>
+          </div>
+
+          <!-- Right: Live Search & Category Filter Matrix -->
+          <div class="lg:col-span-7 reveal space-y-5">
+            <!-- Search Input & Filter Pills -->
+            <div class="space-y-3">
+              <div class="relative">
+                <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                <input id="skillSearch" type="text" placeholder="Search skills (e.g., Power Pivot, MySQL, Gantt, IPv4, Canva)..." class="w-full pl-11 pr-10 py-3 rounded-2xl bg-white dark:bg-brand-cardDark border border-purple-100 dark:border-purple-800/70 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-purple-300/60 focus:outline-none focus:ring-2 focus:ring-pink-400/40 focus:border-pink-400 transition-all shadow-sm" />
+                <button id="clearSkillSearch" type="button" aria-label="Clear skill search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-pink-600 dark:hover:text-pink-300 p-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div id="skillFilterPills" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Dynamic Skill Cards Grid -->
+            <div id="skillsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            <div id="skillsEmpty" class="hidden p-8 text-center rounded-2xl bg-white dark:bg-brand-cardDark border border-dashed border-pink-200 dark:border-purple-800 text-sm text-slate-500 dark:text-purple-200/75">
+              No matching skills found. Try searching for <span class="font-mono text-pink-600 dark:text-pink-300">Excel</span>, <span class="font-mono text-purple-600 dark:text-purple-300">SQL</span>, or <span class="font-mono text-pink-600 dark:text-pink-300">B2B</span>.
+            </div>
+
+            <!-- Compact Languages Banner -->
+            <div class="bg-white dark:bg-brand-cardDark rounded-2xl p-4 sm:p-5 border border-purple-100/90 dark:border-purple-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                </div>
+                <div>
+                  <div class="font-display font-bold text-sm text-slate-900 dark:text-white">Languages</div>
+                  <div class="text-xs text-slate-500 dark:text-purple-300/75">Bilingual business &amp; event communication</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3.5 py-1.5 rounded-xl bg-pink-50 dark:bg-pink-950/60 border border-pink-200/80 dark:border-pink-800/70 text-xs font-semibold text-pink-800 dark:text-pink-200">Bangla &bull; Native</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/70 text-xs font-semibold text-purple-800 dark:text-purple-200">English &bull; Fluent</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== NOTABLE PROJECTS SHOWCASE ==================== -->
+    <section id="projects" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <span class="inline-block font-mono text-xs uppercase tracking-[0.18em] font-semibold text-pink-600 dark:text-pink-300 mb-2">03 / Case Studies &amp; Applied Work</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-slate-900 dark:text-white">Notable Projects</h2>
+            <p class="mt-3 text-slate-600 dark:text-purple-100/80">Filter by discipline and click any project card to open an interactive breakdown with conceptual diagrams.</p>
+          </div>
+          <!-- Layout Toggle (Grid / Compact List) -->
+          <div class="hidden sm:inline-flex bg-purple-50/80 dark:bg-purple-950/60 p-1 rounded-xl border border-purple-100 dark:border-purple-800/60 self-start">
+            <button type="button" data-layout="grid" class="layout-btn p-2 rounded-lg bg-white dark:bg-brand-cardDark text-pink-600 dark:text-pink-300 shadow-sm" aria-label="Grid layout">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            </button>
+            <button type="button" data-layout="list" class="layout-btn p-2 rounded-lg text-slate-500 dark:text-purple-300" aria-label="List layout">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project Category Filter Pills -->
+        <div id="projectFilters" class="reveal flex flex-wrap gap-2 mb-8"></div>
+
+        <!-- Dynamic Projects Grid/List -->
+        <div id="projectsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== JOURNEY: LEADERSHIP, CONTESTS, EDUCATION & VOLUNTEERING ==================== -->
+    <section id="journey" class="py-16 sm:py-24 bg-gradient-to-b from-purple-50/55 via-pink-50/45 to-white dark:from-purple-950/25 dark:via-brand-surfaceDark/70 dark:to-brand-obsidian border-y border-purple-100/80 dark:border-purple-900/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block font-mono text-xs uppercase tracking-[0.18em] font-semibold text-purple-600 dark:text-purple-300 mb-2">04 / Experience &amp; Recognition</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-slate-900 dark:text-white">Leadership, Contests &amp; Milestones</h2>
+          <p class="mt-3 text-slate-600 dark:text-purple-100/80">Combining academic depth with national case competitions, campus activation, and civic volunteering.</p>
+        </div>
+
+        <!-- Timeline Filter Tabs -->
+        <div id="journeyFilters" class="reveal flex flex-wrap justify-center gap-2 mb-10"></div>
+
+        <!-- Dynamic Interactive Timeline -->
+        <div class="relative max-w-4xl mx-auto">
+          <!-- Vertical Accent Line -->
+          <div class="hidden sm:block absolute left-8 top-2 bottom-2 w-0.5 bg-gradient-to-b from-pink-500 via-fuchsia-400 to-purple-400/30 rounded-full"></div>
+          <div id="journeyList" class="space-y-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT & COLLABORATION SECTION ==================== -->
+    <section id="contact" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl mb-12">
+          <span class="inline-block font-mono text-xs uppercase tracking-[0.18em] font-semibold text-pink-600 dark:text-pink-300 mb-2">05 / Let's Connect</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-slate-900 dark:text-white">Start a Conversation</h2>
+          <p class="mt-3 text-slate-600 dark:text-purple-100/80">Open to Finance, MIS, and business analytics roles, internships, graduate programmes, collaborative projects, and event anchoring or speaking.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Left: Contact Info Cards with One-Click Copy -->
+          <div class="lg:col-span-5 space-y-4 reveal">
+            <!-- Email Card -->
+            <div class="spotlight-card bg-white dark:bg-brand-cardDark rounded-2xl p-5 border border-pink-100/90 dark:border-purple-900/60 shadow-sm flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-mono uppercase text-slate-400 dark:text-purple-300/70">Email</div>
+                  <div class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate">piniquee@gmail.com</div>
+                </div>
+              </div>
+              <button type="button" data-copy="piniquee@gmail.com" class="copy-btn px-3.5 py-2 rounded-xl bg-pink-50 dark:bg-purple-950/70 hover:bg-pink-600 hover:text-white text-pink-700 dark:text-purple-100 text-xs font-semibold transition-all shrink-0">Copy</button>
+            </div>
+
+            <!-- Phone Card -->
+            <div class="spotlight-card bg-white dark:bg-brand-cardDark rounded-2xl p-5 border border-purple-100/90 dark:border-purple-900/60 shadow-sm flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-mono uppercase text-slate-400 dark:text-purple-300/70">Phone</div>
+                  <div class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate">+880 1644-964841</div>
+                </div>
+              </div>
+              <button type="button" data-copy="+880 1644-964841" class="copy-btn px-3.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/70 hover:bg-purple-600 hover:text-white text-purple-700 dark:text-purple-100 text-xs font-semibold transition-all shrink-0">Copy</button>
+            </div>
+
+            <!-- LinkedIn Card -->
+            <a href="https://www.linkedin.com/in/fouzia-zerin-b5742528a" target="_blank" rel="noopener noreferrer" class="spotlight-card bg-white dark:bg-brand-cardDark rounded-2xl p-5 border border-pink-100/90 dark:border-purple-900/60 shadow-sm flex items-center justify-between gap-4 group">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-mono uppercase text-slate-400 dark:text-purple-300/70">LinkedIn</div>
+                  <div class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate">linkedin.com/in/fouzia-zerin</div>
+                </div>
+              </div>
+              <span class="px-3.5 py-2 rounded-xl bg-fuchsia-50 dark:bg-purple-950/70 group-hover:bg-fuchsia-600 group-hover:text-white text-fuchsia-700 dark:text-purple-100 text-xs font-semibold transition-all shrink-0">Visit &nearr;</span>
+            </a>
+
+            <!-- Location & Print Snapshot Card -->
+            <div class="bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600 rounded-2xl p-5 text-white shadow-lg shadow-pink-500/20 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-mono uppercase text-pink-100">Based In</div>
+                <div class="font-display font-bold text-lg">Dhaka, Bangladesh</div>
+                <div class="text-xs text-white/85 mt-0.5">Available for remote &amp; Dhaka-based roles</div>
+              </div>
+              <button id="printPortfolioBtn" type="button" class="no-print px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-xs font-semibold border border-white/30 transition-all shrink-0">
+                Print / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Message Composer (Generates Email Draft + Copy) -->
+          <div class="lg:col-span-7 reveal">
+            <form id="contactForm" class="bg-white dark:bg-brand-cardDark rounded-3xl p-6 sm:p-8 border border-purple-100/90 dark:border-purple-900/60 shadow-sm space-y-5" novalidate>
+              <div>
+                <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">Quick Message Composer</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-purple-300/75 mt-1">Draft your inquiry below to launch your email app pre-filled or copy the note directly.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="senderName" class="block text-xs font-semibold text-slate-700 dark:text-purple-100 mb-1.5">Your Name</label>
+                  <input id="senderName" type="text" required placeholder="e.g., Rahman Ahmed" class="w-full px-4 py-3 rounded-xl bg-purple-50/40 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/70 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/40 focus:border-pink-400" />
+                </div>
+                <div>
+                  <label for="senderOrg" class="block text-xs font-semibold text-slate-700 dark:text-purple-100 mb-1.5">Organization / Role</label>
+                  <input id="senderOrg" type="text" placeholder="e.g., Company or Research Group" class="w-full px-4 py-3 rounded-xl bg-purple-50/40 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/70 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/40 focus:border-pink-400" />
+                </div>
+              </div>
+              <div>
+                <label for="msgTopic" class="block text-xs font-semibold text-slate-700 dark:text-purple-100 mb-1.5">Topic</label>
+                <select id="msgTopic" class="w-full px-4 py-3 rounded-xl bg-purple-50/40 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/70 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/40 focus:border-pink-400">
+                  <option>Finance, MIS, or Analytics Role</option>
+                  <option>Internship / Graduate Programme</option>
+                  <option>eCommerce &amp; Digital Strategy</option>
+                  <option>Academic Research Collaboration</option>
+                  <option>Event Logistics, Writing, or Anchoring</option>
+                </select>
+              </div>
+              <div>
+                <label for="msgBody" class="block text-xs font-semibold text-slate-700 dark:text-purple-100 mb-1.5">Message</label>
+                <textarea id="msgBody" rows="4" required placeholder="Share a brief note about the role, timeline, or collaboration idea..." class="w-full px-4 py-3 rounded-xl bg-purple-50/40 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/70 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/40 focus:border-pink-400 resize-y"></textarea>
+              </div>
+              <div id="formError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></div>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button type="submit" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-semibold text-sm shadow-md shadow-pink-500/25 hover:-translate-y-0.5 transition-all">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  Open in Email Client
+                </button>
+                <button type="button" id="copyDraftBtn" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/70 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-800 dark:text-purple-100 font-semibold text-sm transition-all">
+                  Copy Draft Text
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-pink-100 dark:border-purple-900/60 bg-white/80 dark:bg-brand-obsidian py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-purple-300/80">
+      <div>&copy; <span id="footerYear">2026</span> <strong class="text-slate-700 dark:text-white">Fouzia Zerin</strong> &bull; Finance &amp; MIS Double Major, Dhaka</div>
+      <div class="flex items-center gap-5">
+        <a href="#top" class="hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Back to top</a>
+        <a href="#projects" class="hover:text-pink-600 dark:hover:text-pink-300 transition-colors">Projects</a>
+        <a href="https://www.linkedin.com/in/fouzia-zerin-b5742528a" target="_blank" rel="noopener noreferrer" class="hover:text-pink-600 dark:hover:text-pink-300 transition-colors">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Back-to-Top Button -->
+  <button id="backToTop" type="button" aria-label="Scroll back to top" class="fixed bottom-5 right-5 z-40 p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white shadow-xl shadow-pink-500/25 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 hover:scale-105">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
+
+  <!-- ==================== DYNAMIC PROJECT CASE-STUDY MODAL ==================== -->
+  <div id="projectModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6 bg-purple-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="projectModalPanel" class="modal-panel w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-brand-cardDark rounded-3xl shadow-2xl border border-pink-100 dark:border-purple-800/70 opacity-0 scale-95">
+      <div class="sticky top-0 z-10 flex items-start justify-between gap-4 p-6 pb-4 bg-white/95 dark:bg-brand-cardDark/95 backdrop-blur-md border-b border-pink-100 dark:border-purple-900/60">
+        <div>
+          <span id="modalCategory" class="inline-block px-3 py-1 rounded-full text-xs font-mono font-semibold bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 mb-2"></span>
+          <h3 id="modalTitle" class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white leading-tight"></h3>
+        </div>
+        <button id="closeProjectModal" type="button" aria-label="Close modal" class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-slate-600 dark:text-purple-200 hover:bg-pink-100 dark:hover:bg-pink-950/50 hover:text-pink-600 transition-colors shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-6">
+        <p id="modalSummary" class="text-sm sm:text-base text-slate-600 dark:text-purple-100/85 leading-relaxed"></p>
+        <!-- Dynamic Visual Diagram Container -->
+        <div id="modalVisual" class="rounded-2xl bg-purple-50/50 dark:bg-purple-950/45 border border-purple-100 dark:border-purple-800/60 p-4 sm:p-5"></div>
+        <!-- Highlights List -->
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-purple-600/80 dark:text-purple-300/80 mb-3">Key Scope &amp; Deliverables</h4>
+          <ul id="modalBullets" class="space-y-2.5 text-sm text-slate-700 dark:text-purple-100"></ul>
+        </div>
+        <!-- Applied Tags -->
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-purple-600/80 dark:text-purple-300/80 mb-3">Concepts &amp; Tools Applied</h4>
+          <div id="modalTags" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECRUITER QUICK-BRIEF MODAL ==================== -->
+  <div id="briefModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6 bg-purple-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <div id="briefModalPanel" class="modal-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-brand-cardDark rounded-3xl shadow-2xl border border-pink-100 dark:border-purple-800/70 opacity-0 scale-95">
+      <div class="p-6 border-b border-pink-100 dark:border-purple-900/60 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <!-- Synced Mini Portrait Avatar -->
+          <div class="relative w-14 h-14 rounded-full p-0.5 bg-gradient-to-br from-pink-500 to-purple-500 shrink-0 shadow-md">
+            <div class="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
+              <span id="briefPhotoFallback" class="font-display font-extrabold text-base text-white select-none">FZ</span>
+              <img
+                id="briefProfileImg"
+                src="10584.png"
+                alt="Fouzia Zerin"
+                class="absolute inset-0 w-full h-full object-cover object-[56%_18%] opacity-0 transition-opacity duration-300"
+              />
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-mono uppercase tracking-wider text-pink-600 dark:text-pink-300 font-semibold">30-Second Executive Scan</div>
+            <h3 id="briefTitle" class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white mt-0.5 truncate">Fouzia Zerin — Candidate Brief</h3>
+          </div>
+        </div>
+        <button id="closeBriefModal" type="button" aria-label="Close brief modal" class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-slate-600 dark:text-purple-200 hover:text-pink-600 transition-colors shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 text-sm">
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-950/40 dark:to-purple-950/45 border border-pink-200/70 dark:border-purple-800/60">
+          <div class="font-semibold text-slate-900 dark:text-white mb-1">Career Objective</div>
+          <p class="text-slate-700 dark:text-purple-100/85 leading-relaxed">Apply Finance, MIS, Excel, database, AI-assisted design, and communication skills to drive business analytics, digital initiatives, and cross-functional projects across dynamic organizations.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-800/60">
+            <div class="text-xs font-mono text-purple-500 dark:text-purple-300 uppercase mb-1">Education</div>
+            <div class="font-semibold text-slate-900 dark:text-white">BBA Double Major (Finance &amp; MIS)</div>
+            <div class="text-xs text-slate-600 dark:text-purple-200/75 mt-0.5">East West University &bull; CGPA 3.24/4.00 &bull; May 2027</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-pink-50/50 dark:bg-pink-950/30 border border-pink-100 dark:border-purple-800/60">
+            <div class="text-xs font-mono text-pink-500 dark:text-pink-300 uppercase mb-1">Standout Strengths</div>
+            <div class="font-semibold text-slate-900 dark:text-white">Power Pivot, Solver, MySQL, Canva AI</div>
+            <div class="text-xs text-slate-600 dark:text-purple-200/75 mt-0.5">Gantt Charts &bull; B2B Copywriting &bull; Events &amp; Logistics</div>
+          </div>
+        </div>
+        <ul class="space-y-2 text-slate-700 dark:text-purple-100">
+          <li class="flex items-start gap-2"><span class="text-pink-500 font-bold">&#10003;</span><span><strong>MIS Major completed</strong>; 3 final Finance modules scheduled Jan–Apr 2027.</span></li>
+          <li class="flex items-start gap-2"><span class="text-pink-500 font-bold">&#10003;</span><span><strong>National Business Contestant</strong> in Service Combat (Pathao) &amp; AdventHR 4.0 (BMTF).</span></li>
+          <li class="flex items-start gap-2"><span class="text-pink-500 font-bold">&#10003;</span><span><strong>EWU Creative Marketing Club</strong> member driving writing, anchoring, and inter-department event logistics.</span></li>
+          <li class="flex items-start gap-2"><span class="text-pink-500 font-bold">&#10003;</span><span><strong>UN Volunteers Candidate</strong> (National, Online) awaiting Description of Assignment.</span></li>
+        </ul>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="button" data-copy="piniquee@gmail.com" class="copy-btn flex-1 min-w-[140px] px-4 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-semibold transition-all">Copy Email</button>
+          <button type="button" id="briefPrintBtn" class="flex-1 min-w-[140px] px-4 py-3 rounded-xl bg-purple-900 dark:bg-white text-white dark:text-purple-950 font-semibold transition-all">Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Replaces native alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. STRUCTURED PORTFOLIO DATA (Strictly grounded in CV PDF)
+      --------------------------------------------------------------- */
+      const ROLES = [
+        'Finance & MIS Double Major',
+        'Business & Data Analytics Enthusiast',
+        'Excel, Power Pivot & Database Builder',
+        'Event Logistics & B2B Communicator',
+        'AI-Assisted Design & Web Creator'
+      ];
+
+      const SKILL_DOMAINS = [
+        {
+          id: 'excel',
+          label: 'Excel & BI',
+          shortLabel: 'Excel',
+          color: '#DB2777',
+          tier: 'Proficient',
+          items: ['Pivot Tables & Charts', 'Power Pivot', 'Solver', 'Slicers', 'VLOOKUP', 'HLOOKUP', 'Data Entry Systems (Macros & Buttons)']
+        },
+        {
+          id: 'business',
+          label: 'Business & Finance',
+          shortLabel: 'Business',
+          color: '#9333EA',
+          tier: 'Applied',
+          items: ['Financial Statement Analysis', 'Supply Chain Risk', 'Agile Operations', 'B2B Copywriting', 'Presentation']
+        },
+        {
+          id: 'data',
+          label: 'Data & Programming',
+          shortLabel: 'Data/Code',
+          color: '#C026D3',
+          tier: 'Foundational',
+          items: ['MySQL (XAMPP)', 'MS Access', 'Python (Foundations)', 'C Programming Logic']
+        },
+        {
+          id: 'networking',
+          label: 'Networking',
+          shortLabel: 'Network',
+          color: '#7C3AED',
+          tier: 'Applied',
+          items: ['Network Operating Systems', 'LAN Setup', 'IPv4 Addressing & Classes']
+        },
+        {
+          id: 'design',
+          label: 'Design & AI Tools',
+          shortLabel: 'Design/AI',
+          color: '#EC4899',
+          tier: 'Proficient',
+          items: ['Canva Pro', 'Canva AI', 'Gemini Canvas (AI-Assisted Coding)']
+        },
+        {
+          id: 'systems',
+          label: 'Project & Systems',
+          shortLabel: 'Systems',
+          color: '#A855F7',
+          tier: 'Applied',
+          items: ['Gantt Charts', 'Critical Path Diagrams', 'System Analysis & Design']
+        }
+      ];
+
+      const PROJECTS = [
+        {
+          id: 'railway-rfp',
+          title: 'Bangladesh Railway e-Tickets — RFP',
+          category: 'MIS & Systems',
+          type: 'Team Project',
+          accent: 'teal',
+          summary: 'Developed a structured Request for Proposal (RFP) for Bangladesh Railway e-ticketing modeled on Amtrak, defining core implementation phases and building a project Gantt diagram.',
+          bullets: [
+            'Benchmarked Amtrak e-ticketing structure to adapt functional and service scope requirements.',
+            'Mapped out key implementation steps, milestones, and deliverables across the project lifecycle.',
+            'Produced a Gantt diagram to visualize schedule sequencing and project coordination.'
+          ],
+          tags: ['RFP Writing', 'Gantt Diagram', 'Benchmarking (Amtrak)', 'System Analysis'],
+          visualType: 'gantt'
+        },
+        {
+          id: 'lan-network',
+          title: 'Wired Local Area Network (LAN)',
+          category: 'Networking',
+          type: 'Team Project',
+          accent: 'indigo',
+          summary: 'Constructed a physical wired LAN using a router and computers, configuring IPv4 addressing, testing connectivity via ping, and enabling shared files and folders.',
+          bullets: [
+            'Assembled and configured wired router-to-computer topology for local network communication.',
+            'Applied IPv4 addressing schemes and verified active host reachability using ping commands.',
+            'Set up shared file and folder access across connected workstations.'
+          ],
+          tags: ['LAN Setup', 'IPv4 Addressing', 'Router Config', 'Ping Diagnostics', 'File Sharing'],
+          visualType: 'lan'
+        },
+        {
+          id: 'digital-transformation',
+          title: 'Digital Transformation & Share Prices',
+          category: 'Research & Case',
+          type: 'Co-authored Case',
+          accent: 'cyan',
+          summary: 'Co-wrote a case examining how corporate digitalization affects the co-movement of share prices with the broader market and the moderating role of uncertainty.',
+          bullets: [
+            'Analyzed conceptual links between going digital and market sensitivity of equity returns.',
+            'Evaluated how business and macroeconomic uncertainty shape investor response patterns.',
+            'Synthesized interdisciplinary Finance and MIS perspectives into a cohesive case write-up.'
+          ],
+          tags: ['Digital Transformation', 'Equity Co-Movement', 'Uncertainty', 'Case Writing'],
+          visualType: 'digital'
+        },
+        {
+          id: 'investment-analysis',
+          title: 'Investment & Bond Valuation Analysis',
+          category: 'Finance & Risk',
+          type: 'Academic Study',
+          accent: 'emerald',
+          summary: 'Compared risk-and-return characteristics across asset classes, performed bond valuation exercises, and examined interest rate trends.',
+          bullets: [
+            'Assessed trade-offs between risk and expected return across multiple asset types.',
+            'Applied bond valuation techniques to examine price sensitivity to shifting interest rates.',
+            'Interpreted interest rate movements in relation to fixed-income investment positioning.'
+          ],
+          tags: ['Risk & Return', 'Bond Valuation', 'Interest Rate Trends', 'Portfolio Mgmt'],
+          visualType: 'investment'
+        },
+        {
+          id: 'finance-risk',
+          title: 'Financial System & Money Insurance',
+          category: 'Finance & Risk',
+          type: 'Sector Review & Paper',
+          accent: 'violet',
+          summary: 'Studied performance across selected economic sectors, reviewed Bangladesh’s financial system architecture, and authored a term paper on money insurance.',
+          bullets: [
+            'Evaluated operational and financial trends across selected sectors.',
+            'Reviewed the institutional structure and role of Bangladesh’s financial system.',
+            'Researched and wrote a term paper covering money insurance mechanisms and risk transfer.'
+          ],
+          tags: ['Financial System (BD)', 'Sector Analysis', 'Money Insurance', 'Term Paper'],
+          visualType: 'risk'
+        }
+      ];
+
+      const JOURNEY = [
+        {
+          id: 'ewu-bba',
+          category: 'Education',
+          badge: '2023 – May 2027',
+          title: 'BBA — Double Major (Finance & MIS)',
+          org: 'East West University, Dhaka',
+          meta: 'CGPA: 3.24 / 4.00',
+          accent: 'teal',
+          description: 'Completed the MIS major and scheduled to take 3 final Finance modules (Jan–April 2027) to finalize the double major. Planning an upcoming academic project and research paper (topics to be identified).',
+          tags: ['Database Management', 'System Analysis & Design', 'Digital Transformation', 'Corporate Finance', 'Investment & Portfolio Mgmt']
+        },
+        {
+          id: 'ewu-cmc',
+          category: 'Leadership',
+          badge: 'Activation & Leadership',
+          title: 'Member — Writing, Anchoring & Events & Logistics',
+          org: 'East West University Creative Marketing Club',
+          meta: 'On-ground & Inter-Department Coordination',
+          accent: 'indigo',
+          description: 'Managed and coordinated on-the-ground activities and inter-department collaboration to deliver club events and campaigns within set timeframes. Authored copy and produced both print and online event materials.',
+          tags: ['Event Logistics', 'Anchoring', 'Content Writing', 'Print & Digital Media']
+        },
+        {
+          id: 'pathao-contest',
+          category: 'Contests',
+          badge: 'Business Contest',
+          title: 'National Participant & Problem Solver',
+          org: 'Service Combat — Pathao',
+          meta: 'Market Strategy & Retention',
+          accent: 'cyan',
+          description: 'Investigated and analysed business and market-entry processes, proposing practical approaches to enhance customer retention/continuing use, optimize workflows, and expand markets.',
+          tags: ['Market Entry', 'Customer Retention', 'Process Optimization']
+        },
+        {
+          id: 'adventhr-contest',
+          category: 'Contests',
+          badge: 'Business Contest',
+          title: 'National Participant & Team Strategist',
+          org: 'AdventHR 4.0 (presented by BMTF)',
+          meta: 'HR Systems & KPI Design',
+          accent: 'violet',
+          description: 'Collaborated in a team to analyze and develop human resource processes while defining organizational structures and measurable key performance indicators (KPIs).',
+          tags: ['HR Processes', 'Org Structure', 'KPI Definition', 'Team Strategy']
+        },
+        {
+          id: 'unv-candidate',
+          category: 'Volunteering',
+          badge: 'Registered Candidate',
+          title: 'Volunteer Candidate (National, Online)',
+          org: 'United Nations Volunteers',
+          meta: 'Remote Assignment Readiness',
+          accent: 'emerald',
+          description: 'Registered as a candidate to undertake remote national volunteer work. Specific duties commence upon allocation of a Description of Assignment (DoA).',
+          tags: ['Remote Volunteering', 'UNV Roster', 'Civic Readiness']
+        }
+      ];
+
+      /* ---------------------------------------------------------------
+         2. HELPER UTILITIES (Toast, Safe Clipboard Copy, Spotlight)
+      --------------------------------------------------------------- */
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        const bg = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-gradient-to-r from-pink-600 to-purple-600 text-white';
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 ${bg} opacity-0 translate-y-2 transition-all duration-300`;
+        el.innerHTML = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span></span>`;
+        el.querySelector('span').textContent = message;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 320);
+        }, 2600);
+      }
+
+      /* Clipboard copy using execCommand('copy') per iframe compatibility rule */
+      function copyToClipboard(text, label) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          const success = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (success) {
+            showToast(`Copied ${label || 'text'} to clipboard!`);
+          } else {
+            showToast('Copy failed — please select manually.', 'error');
+          }
+        } catch (err) {
+          showToast('Copy unavailable in this browser.', 'error');
+        }
+      }
+
+      /* Bind pointer spotlight coordinates on cards */
+      function bindSpotlights(root = document) {
+        root.querySelectorAll('.spotlight-card').forEach((card) => {
+          if (card.dataset.spotlightBound) return;
+          card.dataset.spotlightBound = '1';
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         3. INTERACTIVE HERO CANVAS (Adaptive Particle Network)
+      --------------------------------------------------------------- */
+      function initHeroCanvas() {
+        const canvas = document.getElementById('heroCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+
+        let width = 0, height = 0, dpr = 1;
+        let particles = [];
+        const pointer = { x: null, y: null };
+
+        function resizeCanvas() {
+          const parent = canvas.parentElement;
+          width = parent ? parent.clientWidth : window.innerWidth;
+          height = parent ? parent.clientHeight : 600;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = Math.min(Math.max(Math.floor((width * height) / 20000), 22), 54);
+          particles = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: 1.5 + Math.random() * 2.2
+          }));
+        }
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, width, height);
+          const isDark = document.documentElement.classList.contains('dark');
+          const dotColor = isDark ? 'rgba(244, 114, 182, 0.55)' : 'rgba(236, 72, 153, 0.48)';
+          const lineBase = isDark ? '192, 132, 252' : '168, 85, 247';
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = dotColor;
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 130) {
+                const alpha = (1 - dist / 130) * (isDark ? 0.22 : 0.16);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+
+            if (pointer.x !== null && pointer.y !== null) {
+              const distP = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+              if (distP < 150) {
+                const alpha = (1 - distP / 150) * 0.35;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(pointer.x, pointer.y);
+                ctx.strokeStyle = isDark ? `rgba(244, 114, 182, ${alpha})` : `rgba(219, 39, 119, ${alpha})`;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+              }
+            }
+          }
+          requestAnimationFrame(drawFrame);
+        }
+
+        const heroSection = canvas.parentElement;
+        if (heroSection) {
+          heroSection.addEventListener('pointermove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+          });
+          heroSection.addEventListener('pointerleave', () => {
+            pointer.x = null;
+            pointer.y = null;
+          });
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        drawFrame();
+      }
+
+      /* ---------------------------------------------------------------
+         4. TYPEWRITER SUBTITLE ANIMATION
+      --------------------------------------------------------------- */
+      function initTypewriter() {
+        const el = document.getElementById('typedText');
+        if (!el) return;
+        let roleIndex = 0;
+        let charIndex = 0;
+        let deleting = false;
+
+        function tick() {
+          const current = ROLES[roleIndex];
+          if (!deleting) {
+            charIndex++;
+            el.textContent = current.slice(0, charIndex);
+            if (charIndex === current.length) {
+              deleting = true;
+              setTimeout(tick, 1800);
+              return;
+            }
+            setTimeout(tick, 55);
+          } else {
+            charIndex--;
+            el.textContent = current.slice(0, charIndex);
+            if (charIndex === 0) {
+              deleting = false;
+              roleIndex = (roleIndex + 1) % ROLES.length;
+              setTimeout(tick, 320);
+              return;
+            }
+            setTimeout(tick, 28);
+          }
+        }
+        tick();
+      }
+
+      /* ---------------------------------------------------------------
+         4B. PROFILE PHOTO LOADER & LOCAL FILE PREVIEW PICKER
+      --------------------------------------------------------------- */
+      function initProfilePhoto() {
+        const PHOTO_STORAGE_KEY = 'fz-profile-photo';
+        const heroImg = document.getElementById('heroProfileImg');
+        const heroFallback = document.getElementById('heroPhotoFallback');
+        const heroFrame = document.getElementById('heroPhotoFrame');
+        const briefImg = document.getElementById('briefProfileImg');
+        const briefFallback = document.getElementById('briefPhotoFallback');
+        const uploadBtn = document.getElementById('photoUploadBtn');
+        const promptBtn = document.getElementById('photoPromptBtn');
+        const promptAction = document.getElementById('photoPromptAction');
+        const savedControls = document.getElementById('photoSavedControls');
+        const changeSavedBtn = document.getElementById('photoChangeBtn');
+        const removeSavedBtn = document.getElementById('photoRemoveBtn');
+        const fileInput = document.getElementById('photoFileInput');
+
+        let hasLoadedPhoto = false;
+        let usingSavedPhoto = false;
+
+        const syncControls = () => {
+          if (promptBtn) promptBtn.classList.toggle('hidden', hasLoadedPhoto);
+          if (savedControls) {
+            savedControls.classList.toggle('hidden', !usingSavedPhoto);
+            savedControls.classList.toggle('flex', usingSavedPhoto);
+          }
+          if (heroFrame) {
+            heroFrame.classList.toggle('cursor-pointer', !hasLoadedPhoto);
+            if (!hasLoadedPhoto) {
+              heroFrame.setAttribute('role', 'button');
+              heroFrame.setAttribute('tabindex', '0');
+              heroFrame.setAttribute('aria-label', 'Tap to add your profile photo');
+            } else {
+              heroFrame.removeAttribute('role');
+              heroFrame.removeAttribute('tabindex');
+              heroFrame.removeAttribute('aria-label');
+            }
+          }
+        };
+
+        const revealLoaded = (img, fb, isHero) => {
+          if (!img) return;
+          img.classList.remove('hidden', 'opacity-0');
+          if (fb) fb.classList.add('hidden');
+          if (isHero) {
+            hasLoadedPhoto = true;
+            syncControls();
+          }
+        };
+
+        const showFallback = (img, fb, isHero) => {
+          if (img) img.classList.add('hidden', 'opacity-0');
+          if (fb) fb.classList.remove('hidden');
+          if (isHero) {
+            hasLoadedPhoto = false;
+            syncControls();
+          }
+        };
+
+        const applySrcToAll = (src) => {
+          [heroImg, briefImg].forEach((img) => {
+            if (!img) return;
+            img.classList.remove('hidden');
+            img.src = src;
+          });
+        };
+
+        const saveResizedPhoto = (dataUrl) => {
+          try {
+            const tempImg = new Image();
+            tempImg.onload = () => {
+              try {
+                const maxDim = 640;
+                const scale = Math.min(1, maxDim / Math.max(tempImg.width || 1, tempImg.height || 1));
+                const w = Math.max(1, Math.round(tempImg.width * scale));
+                const h = Math.max(1, Math.round(tempImg.height * scale));
+                const off = document.createElement('canvas');
+                off.width = w;
+                off.height = h;
+                const octx = off.getContext('2d');
+                if (!octx) return;
+                octx.drawImage(tempImg, 0, 0, w, h);
+                localStorage.setItem(PHOTO_STORAGE_KEY, off.toDataURL('image/jpeg', 0.85));
+              } catch (storageErr) {
+                // Storage quota or sandbox restriction — photo still displays for this session
+              }
+            };
+            tempImg.src = dataUrl;
+          } catch (err) {
+            // Safe fallback when storage or canvas is unavailable
+          }
+        };
+
+        const wireImage = (img, fb, isHero) => {
+          if (!img) return;
+          img.addEventListener('load', () => {
+            if (img.naturalWidth > 0) {
+              revealLoaded(img, fb, isHero);
+            }
+          });
+          img.addEventListener('error', () => {
+            if (usingSavedPhoto) {
+              usingSavedPhoto = false;
+              try { localStorage.removeItem(PHOTO_STORAGE_KEY); } catch (e) {}
+              img.src = '10584.png';
+              return;
+            }
+            showFallback(img, fb, isHero);
+          });
+        };
+
+        wireImage(heroImg, heroFallback, true);
+        wireImage(briefImg, briefFallback, false);
+
+        // Prefer a photo saved in this browser; otherwise try loading local 10584.png
+        let savedPhoto = null;
+        try {
+          savedPhoto = localStorage.getItem(PHOTO_STORAGE_KEY);
+        } catch (e) {
+          savedPhoto = null;
+        }
+
+        if (savedPhoto && savedPhoto.startsWith('data:image/')) {
+          usingSavedPhoto = true;
+          applySrcToAll(savedPhoto);
+        } else {
+          // Handle images that already finished evaluating before listeners attached
+          [
+            [heroImg, heroFallback, true],
+            [briefImg, briefFallback, false]
+          ].forEach(([img, fb, isHero]) => {
+            if (!img) return;
+            if (img.complete) {
+              if (img.naturalWidth > 0) {
+                revealLoaded(img, fb, isHero);
+              } else {
+                showFallback(img, fb, isHero);
+              }
+            }
+          });
+        }
+
+        const handleSelectedFile = (file) => {
+          if (!file) return;
+          const isValidImage = (file.type && file.type.startsWith('image/'))
+            || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name || '');
+          if (!isValidImage) {
+            showToast('Please select a valid image file (PNG, JPG, or WebP).', 'error');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = typeof reader.result === 'string' ? reader.result : '';
+            if (!result) {
+              showToast('Could not read the selected image.', 'error');
+              return;
+            }
+            usingSavedPhoto = true;
+            applySrcToAll(result);
+            saveResizedPhoto(result);
+            showToast('Photo added and saved in this browser!');
+          };
+          reader.onerror = () => {
+            showToast('Could not open that image file. Please try again.', 'error');
+          };
+          reader.readAsDataURL(file);
+        };
+
+        const openPicker = () => {
+          if (fileInput) fileInput.click();
+        };
+        uploadBtn?.addEventListener('click', openPicker);
+        promptAction?.addEventListener('click', openPicker);
+        changeSavedBtn?.addEventListener('click', openPicker);
+        heroFrame?.addEventListener('click', () => {
+          if (!hasLoadedPhoto) openPicker();
+        });
+        heroFrame?.addEventListener('keydown', (e) => {
+          if (!hasLoadedPhoto && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            openPicker();
+          }
+        });
+
+        // Drag-and-drop support directly onto the portrait circle
+        if (heroFrame) {
+          heroFrame.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            heroFrame.classList.add('ring-4', 'ring-pink-400/60');
+          });
+          heroFrame.addEventListener('dragleave', () => {
+            heroFrame.classList.remove('ring-4', 'ring-pink-400/60');
+          });
+          heroFrame.addEventListener('drop', (e) => {
+            e.preventDefault();
+            heroFrame.classList.remove('ring-4', 'ring-pink-400/60');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) handleSelectedFile(file);
+          });
+        }
+
+        // Remove saved browser photo and revert to 10584.png / FZ monogram
+        removeSavedBtn?.addEventListener('click', () => {
+          usingSavedPhoto = false;
+          try { localStorage.removeItem(PHOTO_STORAGE_KEY); } catch (e) {}
+          showFallback(heroImg, heroFallback, true);
+          showFallback(briefImg, briefFallback, false);
+          if (heroImg) heroImg.src = '10584.png';
+          if (briefImg) briefImg.src = '10584.png';
+          showToast('Saved preview removed.');
+        });
+
+        fileInput?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          handleSelectedFile(file);
+          fileInput.value = '';
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         5. D3.JS INTERACTIVE COMPETENCY VISUALIZATION (Bars / Radar)
+      --------------------------------------------------------------- */
+      let currentChartMode = 'bars';
+
+      function renderSkillsChart() {
+        const container = document.getElementById('skillsChartContainer');
+        const infoBox = document.getElementById('chartInfoBox');
+        if (!container) return;
+
+        if (typeof d3 === 'undefined') {
+          container.innerHTML = `<div class="text-xs sm:text-sm text-center text-slate-500 dark:text-purple-200/80 p-6">Interactive D3 chart couldn't load offline. Browse all domains in the skill cards on the right.</div>`;
+          return;
+        }
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#F3E8FF' : '#334155';
+        const mutedColor = isDark ? '#C4B5FD' : '#64748B';
+        const gridColor = isDark ? 'rgba(192, 132, 252, 0.22)' : 'rgba(168, 85, 247, 0.16)';
+
+        const rect = container.getBoundingClientRect();
+        const width = Math.max(Math.floor(rect.width || container.clientWidth || 320), 260);
+        const height = Math.max(Math.floor(rect.height || container.clientHeight || 300), 260);
+
+        d3.select(container).html('');
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('viewBox', `0 0 ${width} ${height}`)
+          .attr('class', 'w-full h-full overflow-visible');
+
+        const updateInfo = (d) => {
+          if (!infoBox) return;
+          infoBox.innerHTML = `
+            <div class="w-full space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${d.color}"></span>
+                  ${d.label}
+                </span>
+                <span class="text-[11px] font-mono text-pink-600 dark:text-pink-300 font-semibold">${d.items.length} skills &bull; ${d.tier}</span>
+              </div>
+              <div class="text-xs text-slate-600 dark:text-purple-200/85 leading-relaxed">${d.items.join(' • ')}</div>
+            </div>`;
+        };
+
+        const toggleDomainFilter = (d) => {
+          activeSkillDomain = activeSkillDomain === d.id ? 'all' : d.id;
+          renderSkillFilterPills();
+          renderSkillsGrid();
+          updateInfo(d);
+        };
+
+        const maxVal = Math.max(...SKILL_DOMAINS.map((d) => d.items.length), 7);
+
+        if (currentChartMode === 'bars') {
+          const margin = { top: 14, right: 34, bottom: 26, left: 78 };
+          const innerW = Math.max(width - margin.left - margin.right, 120);
+          const innerH = Math.max(height - margin.top - margin.bottom, 160);
+
+          const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+          const y = d3.scaleBand()
+            .domain(SKILL_DOMAINS.map((d) => d.shortLabel))
+            .range([0, innerH])
+            .padding(0.3);
+          const x = d3.scaleLinear()
+            .domain([0, maxVal + 1])
+            .range([0, innerW]);
+
+          // Subtle vertical gridlines
+          const tickVals = x.ticks(4).filter((v) => Number.isInteger(v));
+          g.selectAll('.grid-line')
+            .data(tickVals)
+            .enter()
+            .append('line')
+            .attr('x1', (v) => x(v))
+            .attr('x2', (v) => x(v))
+            .attr('y1', 0)
+            .attr('y2', innerH)
+            .attr('stroke', gridColor)
+            .attr('stroke-dasharray', '3 4');
+
+          g.selectAll('.x-tick')
+            .data(tickVals)
+            .enter()
+            .append('text')
+            .attr('x', (v) => x(v))
+            .attr('y', innerH + 18)
+            .attr('text-anchor', 'middle')
+            .attr('fill', mutedColor)
+            .attr('font-size', '10px')
+            .attr('font-family', 'JetBrains Mono, monospace')
+            .text((v) => v);
+
+          // Domain labels on Y axis
+          g.selectAll('.y-label')
+            .data(SKILL_DOMAINS)
+            .enter()
+            .append('text')
+            .attr('x', -10)
+            .attr('y', (d) => y(d.shortLabel) + y.bandwidth() / 2 + 4)
+            .attr('text-anchor', 'end')
+            .attr('fill', textColor)
+            .attr('font-size', '11px')
+            .attr('font-weight', '600')
+            .attr('cursor', 'pointer')
+            .text((d) => d.shortLabel)
+            .on('mouseenter', (_, d) => updateInfo(d))
+            .on('click', (_, d) => toggleDomainFilter(d));
+
+          // Background bar tracks
+          g.selectAll('.bar-bg')
+            .data(SKILL_DOMAINS)
+            .enter()
+            .append('rect')
+            .attr('x', 0)
+            .attr('y', (d) => y(d.shortLabel))
+            .attr('width', innerW)
+            .attr('height', y.bandwidth())
+            .attr('rx', 8)
+            .attr('fill', gridColor)
+            .attr('opacity', 0.45);
+
+          // Animated horizontal value bars
+          g.selectAll('.bar-fill')
+            .data(SKILL_DOMAINS)
+            .enter()
+            .append('rect')
+            .attr('x', 0)
+            .attr('y', (d) => y(d.shortLabel))
+            .attr('height', y.bandwidth())
+            .attr('rx', 8)
+            .attr('fill', (d) => d.color)
+            .attr('cursor', 'pointer')
+            .attr('width', 0)
+            .on('mouseenter', function (_, d) {
+              d3.select(this).attr('opacity', 0.85);
+              updateInfo(d);
+            })
+            .on('mouseleave', function () {
+              d3.select(this).attr('opacity', 1);
+            })
+            .on('click', (_, d) => toggleDomainFilter(d))
+            .transition()
+            .duration(650)
+            .ease(d3.easeCubicOut)
+            .attr('width', (d) => x(d.items.length));
+
+          // Count labels at bar ends
+          g.selectAll('.bar-val')
+            .data(SKILL_DOMAINS)
+            .enter()
+            .append('text')
+            .attr('x', (d) => x(d.items.length) + 7)
+            .attr('y', (d) => y(d.shortLabel) + y.bandwidth() / 2 + 4)
+            .attr('fill', textColor)
+            .attr('font-size', '11px')
+            .attr('font-weight', '700')
+            .attr('font-family', 'JetBrains Mono, monospace')
+            .text((d) => d.items.length);
+        } else {
+          // Multi-axis Radar Polygon Map
+          const cx = width / 2;
+          const cy = height / 2 + 4;
+          const radius = Math.max(Math.min(width, height) / 2 - 64, 68);
+          const n = SKILL_DOMAINS.length;
+          const angleStep = (Math.PI * 2) / n;
+          const angleFor = (i) => i * angleStep - Math.PI / 2;
+
+          const defs = svg.append('defs');
+          const grad = defs.append('linearGradient')
+            .attr('id', 'fzRadarGrad')
+            .attr('x1', '0%').attr('y1', '0%')
+            .attr('x2', '100%').attr('y2', '100%');
+          grad.append('stop').attr('offset', '0%').attr('stop-color', '#EC4899').attr('stop-opacity', 0.38);
+          grad.append('stop').attr('offset', '100%').attr('stop-color', '#A855F7').attr('stop-opacity', 0.32);
+
+          const g = svg.append('g').attr('transform', `translate(${cx},${cy})`);
+
+          // Concentric polygon levels
+          [0.25, 0.5, 0.75, 1].forEach((lvl) => {
+            const pts = SKILL_DOMAINS.map((_, i) => {
+              const a = angleFor(i);
+              return `${Math.cos(a) * radius * lvl},${Math.sin(a) * radius * lvl}`;
+            }).join(' ');
+            g.append('polygon')
+              .attr('points', pts)
+              .attr('fill', 'none')
+              .attr('stroke', gridColor)
+              .attr('stroke-width', 1);
+          });
+
+          // Radial axis lines and outer labels
+          SKILL_DOMAINS.forEach((d, i) => {
+            const a = angleFor(i);
+            const lx = Math.cos(a) * (radius + 16);
+            const ly = Math.sin(a) * (radius + 16);
+            g.append('line')
+              .attr('x1', 0).attr('y1', 0)
+              .attr('x2', Math.cos(a) * radius)
+              .attr('y2', Math.sin(a) * radius)
+              .attr('stroke', gridColor)
+              .attr('stroke-width', 1);
+
+            const cosA = Math.cos(a);
+            const anchor = Math.abs(cosA) < 0.2 ? 'middle' : (cosA > 0 ? 'start' : 'end');
+            g.append('text')
+              .attr('x', lx)
+              .attr('y', ly + (Math.sin(a) > 0.7 ? 8 : Math.sin(a) < -0.7 ? -2 : 4))
+              .attr('text-anchor', anchor)
+              .attr('fill', textColor)
+              .attr('font-size', '11px')
+              .attr('font-weight', '600')
+              .attr('cursor', 'pointer')
+              .text(`${d.shortLabel} (${d.items.length})`)
+              .on('mouseenter', () => updateInfo(d))
+              .on('click', () => toggleDomainFilter(d));
+          });
+
+          // Filled competency polygon
+          const dataPts = SKILL_DOMAINS.map((d, i) => {
+            const a = angleFor(i);
+            const r = (d.items.length / maxVal) * radius;
+            return [Math.cos(a) * r, Math.sin(a) * r];
+          });
+
+          g.append('polygon')
+            .attr('points', dataPts.map((p) => p.join(',')).join(' '))
+            .attr('fill', 'url(#fzRadarGrad)')
+            .attr('stroke', '#DB2777')
+            .attr('stroke-width', 2.2)
+            .attr('stroke-linejoin', 'round');
+
+          // Interactive vertices with generous touch target
+          SKILL_DOMAINS.forEach((d, i) => {
+            const [px, py] = dataPts[i];
+            g.append('circle')
+              .attr('cx', px).attr('cy', py)
+              .attr('r', 5.5)
+              .attr('fill', d.color)
+              .attr('stroke', '#FFFFFF')
+              .attr('stroke-width', 2);
+
+            g.append('circle')
+              .attr('cx', px).attr('cy', py)
+              .attr('r', 16)
+              .attr('fill', 'transparent')
+              .attr('cursor', 'pointer')
+              .on('mouseenter', () => updateInfo(d))
+              .on('click', () => toggleDomainFilter(d));
+          });
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         6. FILTERABLE SKILLS MATRIX (Pills + Live Keyword Search)
+      --------------------------------------------------------------- */
+      let activeSkillDomain = 'all';
+      let skillQuery = '';
+
+      function renderSkillFilterPills() {
+        const host = document.getElementById('skillFilterPills');
+        if (!host) return;
+        const pills = [{ id: 'all', label: 'All Domains' }, ...SKILL_DOMAINS.map((d) => ({ id: d.id, label: d.shortLabel }))];
+        host.innerHTML = pills.map((p) => {
+          const active = activeSkillDomain === p.id;
+          return `<button type="button" data-skill-filter="${p.id}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${active
+            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white border-transparent shadow-sm shadow-pink-500/20'
+            : 'bg-white dark:bg-brand-cardDark text-slate-600 dark:text-purple-200 border-purple-100 dark:border-purple-800/70 hover:border-pink-400/60'}">${p.label}</button>`;
+        }).join('');
+
+        host.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeSkillDomain = btn.dataset.skillFilter;
+            renderSkillFilterPills();
+            renderSkillsGrid();
+          });
+        });
+      }
+
+      function renderSkillsGrid() {
+        const grid = document.getElementById('skillsGrid');
+        const empty = document.getElementById('skillsEmpty');
+        if (!grid || !empty) return;
+        const q = skillQuery.trim().toLowerCase();
+
+        const filtered = SKILL_DOMAINS.filter((d) => {
+          if (activeSkillDomain !== 'all' && d.id !== activeSkillDomain) return false;
+          if (!q) return true;
+          return d.label.toLowerCase().includes(q)
+            || d.tier.toLowerCase().includes(q)
+            || d.items.some((item) => item.toLowerCase().includes(q));
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = filtered.map((d) => `
+          <div class="spotlight-card bg-white dark:bg-brand-cardDark rounded-2xl p-5 border border-pink-100/90 dark:border-purple-900/60 shadow-sm hover:-translate-y-0.5 transition-transform">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${d.color}"></span>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">${d.label}</h3>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-200">${d.tier}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${d.items.map((item) => {
+                const match = q && item.toLowerCase().includes(q);
+                return `<span class="px-2.5 py-1 rounded-lg text-xs ${match
+                  ? 'bg-pink-600 text-white font-semibold'
+                  : 'bg-purple-50/50 dark:bg-purple-950/45 text-slate-700 dark:text-purple-100 border border-purple-100/80 dark:border-purple-800/60'}">${item}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+        bindSpotlights(grid);
+      }
+
+      /* ---------------------------------------------------------------
+         7. PROJECTS SHOWCASE & INTERACTIVE CASE-STUDY MODALS
+      --------------------------------------------------------------- */
+      let activeProjCat = 'All';
+      let projectLayout = 'grid';
+      let lanTimer = null;
+
+      const accentStyles = {
+        teal:   { pill: 'bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300', bar: 'from-pink-500 to-fuchsia-400' },
+        indigo: { pill: 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-200', bar: 'from-purple-500 to-violet-400' },
+        cyan:   { pill: 'bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300', bar: 'from-fuchsia-500 to-pink-400' },
+        emerald:{ pill: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300', bar: 'from-rose-400 to-pink-500' },
+        violet: { pill: 'bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-200', bar: 'from-violet-500 to-purple-400' }
+      };
+
+      function getProjectMiniSvg(visualType) {
+        if (visualType === 'gantt') {
+          return `<svg viewBox="0 0 220 56" class="w-full h-14">
+            <rect x="6" y="8" width="60" height="8" rx="4" fill="#EC4899" opacity="0.88"/>
+            <rect x="44" y="24" width="84" height="8" rx="4" fill="#D946EF" opacity="0.82"/>
+            <rect x="110" y="40" width="100" height="8" rx="4" fill="#9333EA" opacity="0.88"/>
+            <line x1="6" y1="54" x2="214" y2="54" stroke="currentColor" stroke-opacity="0.15"/>
+          </svg>`;
+        }
+        if (visualType === 'lan') {
+          return `<svg viewBox="0 0 220 56" class="w-full h-14">
+            <line x1="110" y1="16" x2="40" y2="44" stroke="#A855F7" stroke-width="2" stroke-opacity="0.5"/>
+            <line x1="110" y1="16" x2="110" y2="44" stroke="#A855F7" stroke-width="2" stroke-opacity="0.5"/>
+            <line x1="110" y1="16" x2="180" y2="44" stroke="#A855F7" stroke-width="2" stroke-opacity="0.5"/>
+            <rect x="92" y="6" width="36" height="16" rx="5" fill="#9333EA"/>
+            <circle cx="40" cy="44" r="7" fill="#EC4899"/>
+            <circle cx="110" cy="44" r="7" fill="#C084FC"/>
+            <circle cx="180" cy="44" r="7" fill="#EC4899"/>
+          </svg>`;
+        }
+        if (visualType === 'digital') {
+          return `<svg viewBox="0 0 220 56" class="w-full h-14">
+            <path d="M10 46 Q 55 40, 85 26 T 155 18 T 210 10" fill="none" stroke="#EC4899" stroke-width="3" stroke-linecap="round"/>
+            <path d="M10 40 Q 65 44, 110 34 T 210 28" fill="none" stroke="#C084FC" stroke-width="2" stroke-dasharray="4 4"/>
+          </svg>`;
+        }
+        if (visualType === 'investment') {
+          return `<svg viewBox="0 0 220 56" class="w-full h-14">
+            <rect x="20" y="34" width="16" height="16" rx="3" fill="#F472B6" opacity="0.65"/>
+            <rect x="52" y="24" width="16" height="26" rx="3" fill="#EC4899" opacity="0.8"/>
+            <rect x="84" y="28" width="16" height="22" rx="3" fill="#E879F9" opacity="0.85"/>
+            <rect x="116" y="16" width="16" height="34" rx="3" fill="#C084FC" opacity="0.9"/>
+            <rect x="148" y="22" width="16" height="28" rx="3" fill="#A855F7" opacity="0.85"/>
+            <rect x="180" y="10" width="16" height="40" rx="3" fill="#7C3AED"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 220 56" class="w-full h-14">
+          <circle cx="60" cy="28" r="18" fill="#A855F7" opacity="0.22" stroke="#9333EA" stroke-width="2"/>
+          <circle cx="110" cy="28" r="18" fill="#EC4899" opacity="0.22" stroke="#DB2777" stroke-width="2"/>
+          <circle cx="160" cy="28" r="18" fill="#C084FC" opacity="0.22" stroke="#7C3AED" stroke-width="2"/>
+        </svg>`;
+      }
+
+      function renderProjectFilters() {
+        const host = document.getElementById('projectFilters');
+        if (!host) return;
+        const cats = ['All', 'Finance & Risk', 'MIS & Systems', 'Networking', 'Research & Case'];
+        host.innerHTML = cats.map((c) => {
+          const active = activeProjCat === c;
+          return `<button type="button" data-proj-cat="${c}" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold border transition-all ${active
+            ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white border-transparent shadow-md shadow-pink-500/20'
+            : 'bg-white dark:bg-brand-cardDark text-slate-600 dark:text-purple-200 border-purple-100 dark:border-purple-800/70 hover:border-pink-400/60'}">${c}</button>`;
+        }).join('');
+
+        host.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeProjCat = btn.dataset.projCat;
+            renderProjectFilters();
+            renderProjects();
+          });
+        });
+      }
+
+      function renderProjects() {
+        const host = document.getElementById('projectsContainer');
+        if (!host) return;
+        const items = activeProjCat === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === activeProjCat);
+
+        host.className = projectLayout === 'grid'
+          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+          : 'flex flex-col gap-4';
+
+        host.innerHTML = items.map((p) => {
+          const st = accentStyles[p.accent] || accentStyles.teal;
+          if (projectLayout === 'list') {
+            return `
+              <article data-open-project="${p.id}" tabindex="0" role="button" class="spotlight-card group cursor-pointer bg-white dark:bg-brand-cardDark rounded-2xl p-5 sm:p-6 border border-pink-100/90 dark:border-purple-900/60 shadow-sm hover:shadow-lg hover:border-pink-300/70 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-2 max-w-3xl">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${st.pill}">${p.category}</span>
+                    <span class="text-xs text-slate-400 dark:text-purple-300/70 font-mono">${p.type}</span>
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white group-hover:text-pink-600 dark:group-hover:text-pink-300 transition-colors">${p.title}</h3>
+                  <p class="text-sm text-slate-600 dark:text-purple-200/75">${p.summary}</p>
+                </div>
+                <div class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/70 group-hover:bg-pink-600 group-hover:text-white text-xs font-semibold text-purple-800 dark:text-purple-100 transition-all">
+                  Inspect Case <span>&rarr;</span>
+                </div>
+              </article>
+            `;
+          }
+          return `
+            <article data-open-project="${p.id}" tabindex="0" role="button" class="spotlight-card group cursor-pointer flex flex-col h-full bg-white dark:bg-brand-cardDark rounded-3xl overflow-hidden border border-pink-100/90 dark:border-purple-900/60 shadow-sm hover:shadow-xl hover:shadow-pink-100/60 dark:hover:shadow-none hover:-translate-y-1 transition-all">
+              <div class="h-1.5 w-full bg-gradient-to-r ${st.bar}"></div>
+              <div class="p-6 flex flex-col flex-1 gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold ${st.pill}">${p.category}</span>
+                  <span class="text-[11px] font-mono text-slate-400 dark:text-purple-300/70">${p.type}</span>
+                </div>
+                <div class="rounded-2xl bg-purple-50/45 dark:bg-purple-950/45 border border-purple-100/70 dark:border-purple-800/50 p-3">
+                  ${getProjectMiniSvg(p.visualType)}
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white group-hover:text-pink-600 dark:group-hover:text-pink-300 transition-colors leading-snug">${p.title}</h3>
+                  <p class="mt-2 text-sm text-slate-600 dark:text-purple-200/75 leading-relaxed line-clamp-3">${p.summary}</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${p.tags.slice(0, 3).map((t) => `<span class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/70 text-[11px] text-purple-800 dark:text-purple-200">${t}</span>`).join('')}
+                </div>
+                <div class="pt-3 border-t border-pink-100/80 dark:border-purple-900/50 flex items-center justify-between text-xs font-semibold text-pink-600 dark:text-pink-300">
+                  <span>View interactive breakdown</span>
+                  <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        host.querySelectorAll('[data-open-project]').forEach((el) => {
+          const open = () => openProjectModal(el.dataset.openProject);
+          el.addEventListener('click', open);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          });
+        });
+        bindSpotlights(host);
+      }
+
+      /* Build Conceptual Diagram inside Modal */
+      function buildModalVisual(visualType) {
+        if (visualType === 'gantt') {
+          return `
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">Conceptual RFP Phase Roadmap</span>
+              <span class="text-[10px] font-mono text-slate-400">Illustrative diagram</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              ${[
+                { label: '1. Amtrak Benchmark & Scope', left: '0%', w: '32%', color: 'bg-pink-500' },
+                { label: '2. Requirements & Vendor RFP', left: '22%', w: '38%', color: 'bg-fuchsia-400' },
+                { label: '3. Evaluation & Selection', left: '50%', w: '28%', color: 'bg-purple-500' },
+                { label: '4. Rollout Milestones', left: '70%', w: '30%', color: 'bg-violet-500' }
+              ].map((row) => `
+                <div>
+                  <div class="text-[11px] font-medium text-slate-600 dark:text-purple-200 mb-1">${row.label}</div>
+                  <div class="h-3 w-full bg-purple-100/80 dark:bg-purple-950 rounded-full relative overflow-hidden">
+                    <div class="absolute top-0 bottom-0 ${row.color} rounded-full" style="left:${row.left};width:${row.w}"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (visualType === 'lan') {
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-mono font-semibold text-slate-700 dark:text-purple-100">Interactive Wired LAN Topology (Conceptual)</span>
+              <button type="button" id="runPingBtn" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white text-[11px] font-mono font-semibold transition-colors">Simulate Ping &amp; Share</button>
+            </div>
+            <svg id="lanSvg" viewBox="0 0 420 155" class="w-full h-36 sm:h-40">
+              <line x1="210" y1="36" x2="80" y2="115" stroke="#A855F7" stroke-width="2.5" stroke-opacity="0.45"/>
+              <line x1="210" y1="36" x2="210" y2="115" stroke="#A855F7" stroke-width="2.5" stroke-opacity="0.45"/>
+              <line x1="210" y1="36" x2="340" y2="115" stroke="#A855F7" stroke-width="2.5" stroke-opacity="0.45"/>
+              <!-- Router -->
+              <rect x="160" y="14" width="100" height="36" rx="10" fill="#9333EA"/>
+              <text x="210" y="36" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">ROUTER</text>
+              <!-- Nodes -->
+              <rect x="36" y="102" width="88" height="36" rx="10" fill="#EC4899"/>
+              <text x="80" y="124" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="10">PC-A (IPv4)</text>
+              <rect x="166" y="102" width="88" height="36" rx="10" fill="#C026D3"/>
+              <text x="210" y="124" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="10">PC-B (Share)</text>
+              <rect x="296" y="102" width="88" height="36" rx="10" fill="#EC4899"/>
+              <text x="340" y="124" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="10">PC-C (IPv4)</text>
+              <!-- Animated Packet Dot -->
+              <circle id="lanPacket" class="packet-dot" cx="80" cy="115" r="7" fill="#FDE047" stroke="#FFFFFF" stroke-width="2" opacity="0"/>
+            </svg>
+            <div id="lanStatus" class="text-[11px] font-mono text-slate-500 dark:text-purple-200/80 text-center mt-1">Click "Simulate Ping &amp; Share" to illustrate packet flow through the router.</div>`;
+        }
+        if (visualType === 'digital') {
+          return `
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-semibold text-slate-700 dark:text-purple-100">Core Conceptual Framework</span>
+              <span class="text-[10px] font-mono text-slate-400 dark:text-purple-300">Qualitative illustration</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-center text-xs pt-2">
+              <div class="p-3 rounded-xl bg-pink-50 dark:bg-pink-950/50 border border-pink-200 dark:border-pink-800/70">
+                <div class="font-bold text-pink-700 dark:text-pink-300">Digitalization</div>
+                <div class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-0.5">Tech adoption &amp; online channels</div>
+              </div>
+              <div class="p-3 rounded-xl bg-fuchsia-50 dark:bg-fuchsia-950/50 border border-fuchsia-200 dark:border-fuchsia-800/70">
+                <div class="font-bold text-fuchsia-700 dark:text-fuchsia-300">Uncertainty Role</div>
+                <div class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-0.5">Moderates investor sentiment</div>
+              </div>
+              <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/70">
+                <div class="font-bold text-purple-700 dark:text-purple-300">Market Co-Movement</div>
+                <div class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-0.5">Share price alignment</div>
+              </div>
+            </div>`;
+        }
+        if (visualType === 'investment') {
+          return `
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-semibold text-slate-700 dark:text-purple-100">Study Dimensions Overview</span>
+              <span class="text-[10px] font-mono text-slate-400 dark:text-purple-300">Conceptual summary</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-white dark:bg-brand-cardDark border border-pink-100 dark:border-purple-800/60">
+                <div class="font-bold text-pink-600 dark:text-pink-300">Risk vs. Return</div>
+                <p class="text-[11px] text-slate-500 dark:text-purple-200/75 mt-1">Cross-asset comparison of volatility and expected yields.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white dark:bg-brand-cardDark border border-purple-100 dark:border-purple-800/60">
+                <div class="font-bold text-fuchsia-600 dark:text-fuchsia-300">Bond Valuation</div>
+                <p class="text-[11px] text-slate-500 dark:text-purple-200/75 mt-1">Discounted cash-flow pricing of fixed-income instruments.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white dark:bg-brand-cardDark border border-pink-100 dark:border-purple-800/60">
+                <div class="font-bold text-purple-600 dark:text-purple-300">Rate Trends</div>
+                <p class="text-[11px] text-slate-500 dark:text-purple-200/75 mt-1">Macro interest rate shifts impacting asset valuations.</p>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-semibold text-slate-700 dark:text-purple-100">Research Pillars</span>
+            <span class="text-[10px] font-mono text-slate-400 dark:text-purple-300">Conceptual summary</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/70">
+              <div class="font-bold text-purple-700 dark:text-purple-300">Sector Performance</div>
+              <p class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-1">Evaluated operational &amp; financial performance across chosen sectors.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-fuchsia-50 dark:bg-fuchsia-950/50 border border-fuchsia-200 dark:border-fuchsia-800/70">
+              <div class="font-bold text-fuchsia-700 dark:text-fuchsia-300">BD Financial System</div>
+              <p class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-1">Reviewed institutional structure &amp; stability landscape.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-pink-50 dark:bg-pink-950/50 border border-pink-200 dark:border-pink-800/70">
+              <div class="font-bold text-pink-700 dark:text-pink-300">Money Insurance</div>
+              <p class="text-[11px] text-slate-600 dark:text-purple-200/75 mt-1">Authored term paper on cash/transit risk protection.</p>
+            </div>
+          </div>`;
+      }
+
+      function wireLanPingDemo() {
+        const btn = document.getElementById('runPingBtn');
+        const dot = document.getElementById('lanPacket');
+        const status = document.getElementById('lanStatus');
+        if (!btn || !dot || !status) return;
+        btn.addEventListener('click', () => {
+          if (lanTimer) clearTimeout(lanTimer);
+          const steps = [
+            { x: 80, y: 115, op: 1, msg: 'PC-A sending ICMP ping request...' },
+            { x: 210, y: 36, op: 1, msg: 'Router forwarding packet via IPv4 lookup...' },
+            { x: 340, y: 115, op: 1, msg: 'PC-C received ping & returned reply!' },
+            { x: 210, y: 36, op: 1, msg: 'Router routing shared folder access to PC-B...' },
+            { x: 210, y: 115, op: 1, msg: 'Connection verified — Shared folders accessible!' }
+          ];
+          let i = 0;
+          const runStep = () => {
+            const s = steps[i];
+            dot.setAttribute('cx', s.x);
+            dot.setAttribute('cy', s.y);
+            dot.setAttribute('opacity', s.op);
+            status.textContent = s.msg;
+            i++;
+            if (i < steps.length) {
+              lanTimer = setTimeout(runStep, 680);
+            } else {
+              lanTimer = setTimeout(() => dot.setAttribute('opacity', '0'), 1100);
+            }
+          };
+          runStep();
+        });
+      }
+
+      function openProjectModal(projectId) {
+        const project = PROJECTS.find((p) => p.id === projectId);
+        if (!project) return;
+        const modal = document.getElementById('projectModal');
+        const panel = document.getElementById('projectModalPanel');
+        document.getElementById('modalCategory').textContent = `${project.category} • ${project.type}`;
+        document.getElementById('modalTitle').textContent = project.title;
+        document.getElementById('modalSummary').textContent = project.summary;
+        document.getElementById('modalVisual').innerHTML = buildModalVisual(project.visualType);
+        document.getElementById('modalBullets').innerHTML = project.bullets
+          .map((b) => `<li class="flex items-start gap-2.5"><span class="text-pink-500 font-bold mt-0.5">&#10003;</span><span>${b}</span></li>`).join('');
+        document.getElementById('modalTags').innerHTML = project.tags
+          .map((t) => `<span class="px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-xs font-medium text-purple-800 dark:text-purple-200 border border-purple-100 dark:border-purple-800/60">${t}</span>`).join('');
+
+        if (project.visualType === 'lan') wireLanPingDemo();
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        requestAnimationFrame(() => {
+          panel.classList.remove('opacity-0', 'scale-95');
+          panel.classList.add('opacity-100', 'scale-100');
+        });
+      }
+
+      function closeModal(modalId, panelId) {
+        if (lanTimer) { clearTimeout(lanTimer); lanTimer = null; }
+        const modal = document.getElementById(modalId);
+        const panel = document.getElementById(panelId);
+        if (!modal || !panel || modal.classList.contains('hidden')) return;
+        panel.classList.add('opacity-0', 'scale-95');
+        panel.classList.remove('opacity-100', 'scale-100');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.body.classList.remove('overflow-hidden');
+        }, 220);
+      }
+
+      /* ---------------------------------------------------------------
+         8. INTERACTIVE JOURNEY TIMELINE
+      --------------------------------------------------------------- */
+      let activeJourneyCat = 'All';
+
+      function renderJourneyFilters() {
+        const host = document.getElementById('journeyFilters');
+        if (!host) return;
+        const cats = ['All', 'Education', 'Leadership', 'Contests', 'Volunteering'];
+        host.innerHTML = cats.map((c) => {
+          const active = activeJourneyCat === c;
+          return `<button type="button" data-journey-cat="${c}" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all ${active
+            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white border-transparent shadow-sm'
+            : 'bg-white dark:bg-brand-cardDark text-slate-600 dark:text-purple-200 border-purple-100 dark:border-purple-800/70 hover:border-pink-400/60'}">${c}</button>`;
+        }).join('');
+
+        host.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeJourneyCat = btn.dataset.journeyCat;
+            renderJourneyFilters();
+            renderJourneyList();
+          });
+        });
+      }
+
+      function renderJourneyList() {
+        const host = document.getElementById('journeyList');
+        if (!host) return;
+        const list = activeJourneyCat === 'All' ? JOURNEY : JOURNEY.filter((j) => j.category === activeJourneyCat);
+        const dotColor = { teal: 'bg-pink-500', indigo: 'bg-purple-500', cyan: 'bg-fuchsia-500', violet: 'bg-violet-500', emerald: 'bg-rose-400' };
+
+        host.innerHTML = list.map((item) => {
+          const st = accentStyles[item.accent] || accentStyles.teal;
+          return `
+            <div class="relative sm:pl-20">
+              <!-- Timeline Node Dot -->
+              <div class="hidden sm:flex absolute left-[22px] top-6 w-5 h-5 rounded-full ${dotColor[item.accent] || 'bg-pink-500'} ring-4 ring-purple-50 dark:ring-brand-obsidian items-center justify-center shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="spotlight-card bg-white dark:bg-brand-cardDark rounded-3xl p-6 border border-pink-100/90 dark:border-purple-900/60 shadow-sm hover:shadow-md transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold ${st.pill}">${item.category}</span>
+                    <span class="text-xs font-mono text-slate-400 dark:text-purple-300/70">${item.badge}</span>
+                  </div>
+                  <span class="text-xs font-semibold text-pink-600 dark:text-pink-300">${item.meta}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">${item.title}</h3>
+                <div class="text-sm font-semibold text-purple-600/80 dark:text-purple-300 mt-0.5">${item.org}</div>
+                <p class="mt-3 text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">${item.description}</p>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  ${item.tags.map((t) => `<span class="px-2.5 py-1 rounded-lg bg-purple-50/70 dark:bg-purple-950/60 text-[11px] text-purple-800 dark:text-purple-200 border border-purple-100/80 dark:border-purple-800/60">${t}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        bindSpotlights(host);
+      }
+
+      /* ---------------------------------------------------------------
+         9. SCROLL REVEAL, COUNTERS & PROGRESS BARS
+      --------------------------------------------------------------- */
+      function animateCounter(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        const target = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const duration = 1200;
+        const start = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = (target * eased).toFixed(decimals);
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function initScrollEffects() {
+        const revealEls = document.querySelectorAll('.reveal');
+        const showElement = (el) => {
+          if (el.classList.contains('is-visible')) return;
+          el.classList.add('is-visible');
+          el.querySelectorAll('.counter').forEach(animateCounter);
+          el.querySelectorAll('.progress-bar').forEach((bar) => {
+            bar.style.width = bar.dataset.width || '0%';
+          });
+        };
+
+        if (typeof IntersectionObserver !== 'undefined') {
+          const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                showElement(entry.target);
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.01, rootMargin: '0px 0px -10px 0px' });
+
+          revealEls.forEach((el) => revealObserver.observe(el));
+        } else {
+          revealEls.forEach(showElement);
+        }
+
+        // Fallback visibility check so sections in or above the viewport never stay hidden
+        const checkVisible = () => {
+          const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+          revealEls.forEach((el) => {
+            if (el.getBoundingClientRect().top < vh + 60) {
+              showElement(el);
+            }
+          });
+        };
+        checkVisible();
+        setTimeout(checkVisible, 350);
+
+        // Scroll Progress Bar, Fallback Reveal & Back-to-Top Visibility
+        const progressEl = document.getElementById('scrollProgress');
+        const topBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+          checkVisible();
+          const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+          if (progressEl) progressEl.style.width = `${pct}%`;
+          if (topBtn) {
+            if (scrollTop > 420) {
+              topBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            } else {
+              topBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }
+          }
+        }, { passive: true });
+      }
+
+      /* ---------------------------------------------------------------
+         10. CONTACT COMPOSER & GLOBAL EVENT WIRING
+      --------------------------------------------------------------- */
+      function buildEmailDraft() {
+        const name = (document.getElementById('senderName').value || '').trim();
+        const org = (document.getElementById('senderOrg').value || '').trim();
+        const topic = document.getElementById('msgTopic').value;
+        const body = (document.getElementById('msgBody').value || '').trim();
+        const err = document.getElementById('formError');
+
+        if (!name || !body) {
+          err.textContent = 'Please enter both your name and a short message.';
+          err.classList.remove('hidden');
+          return null;
+        }
+        err.classList.add('hidden');
+        const subject = `${topic} — ${name}${org ? ` (${org})` : ''}`;
+        const fullBody = `Hi Fouzia,\n\n${body}\n\nBest regards,\n${name}${org ? `\n${org}` : ''}`;
+        return { subject, fullBody };
+      }
+
+      function wireEvents() {
+        // Theme toggle
+        const themeBtn = document.getElementById('themeToggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('fz-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            renderSkillsChart();
+            showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+          });
+        }
+
+        // Mobile Drawer toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const drawer = document.getElementById('mobileDrawer');
+        if (mobileBtn && drawer) {
+          mobileBtn.addEventListener('click', () => drawer.classList.toggle('hidden'));
+          drawer.querySelectorAll('.mobile-nav-link').forEach((link) => {
+            link.addEventListener('click', () => drawer.classList.add('hidden'));
+          });
+        }
+
+        // Back to top
+        const topBtn = document.getElementById('backToTop');
+        if (topBtn) {
+          topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        }
+
+        // Copy Email shortcuts
+        document.getElementById('heroCopyEmailBtn')?.addEventListener('click', () => copyToClipboard('piniquee@gmail.com', 'email'));
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy, btn.dataset.copy.includes('@') ? 'email' : 'phone'));
+        });
+
+        // Print CV buttons
+        document.getElementById('printPortfolioBtn')?.addEventListener('click', () => window.print());
+        document.getElementById('briefPrintBtn')?.addEventListener('click', () => {
+          closeModal('briefModal', 'briefModalPanel');
+          setTimeout(() => window.print(), 280);
+        });
+
+        // Recruiter Brief Modal
+        const openBrief = () => {
+          if (drawer) drawer.classList.add('hidden');
+          const modal = document.getElementById('briefModal');
+          const panel = document.getElementById('briefModalPanel');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          document.body.classList.add('overflow-hidden');
+          requestAnimationFrame(() => {
+            panel.classList.remove('opacity-0', 'scale-95');
+            panel.classList.add('opacity-100', 'scale-100');
+          });
+        };
+        document.getElementById('openBriefBtn')?.addEventListener('click', openBrief);
+        document.getElementById('openBriefBtnMobile')?.addEventListener('click', openBrief);
+        document.getElementById('closeBriefModal')?.addEventListener('click', () => closeModal('briefModal', 'briefModalPanel'));
+        document.getElementById('briefModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'briefModal') closeModal('briefModal', 'briefModalPanel');
+        });
+
+        // Project Modal Close
+        document.getElementById('closeProjectModal')?.addEventListener('click', () => closeModal('projectModal', 'projectModalPanel'));
+        document.getElementById('projectModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'projectModal') closeModal('projectModal', 'projectModalPanel');
+        });
+
+        // Escape Key closes any modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('projectModal', 'projectModalPanel');
+            closeModal('briefModal', 'briefModalPanel');
+          }
+        });
+
+        // Chart Mode Switcher
+        document.querySelectorAll('.chart-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentChartMode = btn.dataset.chartMode;
+            document.querySelectorAll('.chart-mode-btn').forEach((b) => {
+              const active = b.dataset.chartMode === currentChartMode;
+              b.className = active
+                ? 'chart-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm transition-all'
+                : 'chart-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 hover:text-slate-900 dark:hover:text-white transition-all';
+            });
+            renderSkillsChart();
+          });
+        });
+
+        // Skill Search input
+        const searchInput = document.getElementById('skillSearch');
+        const clearBtn = document.getElementById('clearSkillSearch');
+        if (searchInput && clearBtn) {
+          searchInput.addEventListener('input', (e) => {
+            skillQuery = e.target.value;
+            clearBtn.classList.toggle('hidden', !skillQuery);
+            renderSkillsGrid();
+          });
+          clearBtn.addEventListener('click', () => {
+            skillQuery = '';
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            renderSkillsGrid();
+          });
+        }
+
+        // Projects Layout Switcher
+        document.querySelectorAll('.layout-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            projectLayout = btn.dataset.layout;
+            document.querySelectorAll('.layout-btn').forEach((b) => {
+              const active = b.dataset.layout === projectLayout;
+              b.className = active
+                ? 'layout-btn p-2 rounded-lg bg-white dark:bg-brand-cardDark text-pink-600 dark:text-pink-300 shadow-sm'
+                : 'layout-btn p-2 rounded-lg text-slate-500 dark:text-purple-300';
+            });
+            renderProjects();
+          });
+        });
+
+        // Contact Form submit -> mailto
+        const form = document.getElementById('contactForm');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const draft = buildEmailDraft();
+            if (!draft) return;
+            const mailtoUrl = `mailto:piniquee@gmail.com?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.fullBody)}`;
+            window.location.href = mailtoUrl;
+            showToast('Opening your email client with the draft!');
+          });
+        }
+        document.getElementById('copyDraftBtn')?.addEventListener('click', () => {
+          const draft = buildEmailDraft();
+          if (!draft) return;
+          copyToClipboard(`Subject: ${draft.subject}\n\n${draft.fullBody}`, 'message draft');
+        });
+
+        // Debounced D3 Resize Redraw
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(renderSkillsChart, 180);
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         11. BOOTSTRAP ON DOM READY / WINDOW LOAD
+      --------------------------------------------------------------- */
+      let portfolioInitialized = false;
+      function safeRun(label, fn) {
+        try {
+          fn();
+        } catch (err) {
+          console.error(`Portfolio warning (${label}):`, err);
+        }
+      }
+
+      function initPortfolio() {
+        if (portfolioInitialized) return;
+        portfolioInitialized = true;
+
+        safeRun('footerYear', () => {
+          const yr = document.getElementById('footerYear');
+          if (yr) yr.textContent = new Date().getFullYear();
+        });
+        safeRun('heroCanvas', initHeroCanvas);
+        safeRun('typewriter', initTypewriter);
+        safeRun('profilePhoto', initProfilePhoto);
+        safeRun('skillFilterPills', renderSkillFilterPills);
+        safeRun('skillsGrid', renderSkillsGrid);
+        safeRun('skillsChart', renderSkillsChart);
+        safeRun('projectFilters', renderProjectFilters);
+        safeRun('projects', renderProjects);
+        safeRun('journeyFilters', renderJourneyFilters);
+        safeRun('journeyList', renderJourneyList);
+        safeRun('spotlights', bindSpotlights);
+        safeRun('scrollEffects', initScrollEffects);
+        safeRun('wireEvents', wireEvents);
+      }
+
+      if (document.readyState === 'complete') {
+        initPortfolio();
+      } else {
+        window.addEventListener('load', initPortfolio);
+        // Fallback so slow external fonts/CDNs cannot delay rendering
+        document.addEventListener('DOMContentLoaded', () => setTimeout(initPortfolio, 250));
+      }
+    })();
+  </script>
+</body>
+</html>
